@@ -97,16 +97,13 @@ export function initToolsDropdown() {
 
 function attachEditorFontActions() {
   const editor = document.getElementById("markdownInputMain");
-  const familyButtons = document.querySelectorAll(".editor-font-family");
+  const familySelect = document.getElementById("editorFontFamily");
   const sizeButtons = document.querySelectorAll(".editor-font-size");
 
-  familyButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const family = btn.dataset.family;
-      if (!family) return;
-      setEditorFont(editor, { family });
-      familyButtons.forEach((item) => item.classList.toggle("active", item === btn));
-    });
+  // ZFordDev: apply and persist font changes through the existing settings flow.
+  familySelect?.addEventListener("change", () => {
+    const state = setEditorFont(editor, { family: familySelect.value });
+    familySelect.value = state.family;
   });
 
   sizeButtons.forEach((btn) => {
@@ -121,9 +118,7 @@ function attachEditorFontActions() {
   const currentFont = editor?.dataset?.editorFontFamily || "mono";
   const currentSize = editor?.dataset?.editorFontSize || "100%";
 
-  familyButtons.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.family === currentFont);
-  });
+  if (familySelect) familySelect.value = currentFont;
 
   sizeButtons.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.size === currentSize);

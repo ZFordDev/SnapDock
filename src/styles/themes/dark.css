@@ -1,4 +1,4 @@
-/* Dark theme variables and styles */
+/* @theme-name: Dark Theme */
 body.dark-theme {
   /* Core layout */
   --workspace-bg: #0f1216;

@@ -16,9 +16,4 @@
 @import "./markdown/markdown.css";
 @import "./markdown/highlight.css";
 
-/* Theme */
-@import "./themes/light.css";
-@import "./themes/dark.css";
-@import "./themes/solarized.css";
-@import "./themes/arctic.css";
-@import "./themes/forest.css";
+/* ZFordDev: themes are discovered by the build and loaded from dist/bundle.css. */

@@ -50,6 +50,8 @@ export function applyEditorFontToElement(editor, state = DEFAULT_EDITOR_FONT_STA
     editor.dataset.editorFontFamily = resolved.family;
     editor.dataset.editorFontSize = resolved.size;
   }
+  // ZFordDev: caret decoration must follow changes to font metrics and text wrapping.
+  editor.dispatchEvent?.(new Event("snapdock:editorLayoutChanged"));
 }
 
 function readStoredState() {

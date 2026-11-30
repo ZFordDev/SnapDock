@@ -119,6 +119,8 @@ export function switchToTab(tabId) {
   if (!next || !editor) return;
 
   editor.value = next.content;
+  // ZFordDev: refresh caret decoration after programmatic document changes without marking edits.
+  editor.dispatchEvent(new Event("snapdock:editorChanged"));
   // update metrics call
   updateMetrics();
 

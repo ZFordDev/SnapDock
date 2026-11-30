@@ -132,7 +132,7 @@ test("renderer waits for restored tabs and opens OS requests in order", async ()
     },
     ...Object.fromEntries([
       "respondToDirtyStateRequest", "initSessionRestore", "initApp", "initDropdownToggles",
-      "initToolsDropdown", "initEditorSync", "initResizer", "initEditorFont", "initEditorIndent", "initMetrics",
+      "initToolsDropdown", "initEditorSync", "initResizer", "initEditorFont", "initEditorIndent", "initActiveLine", "initMetrics",
     ].map(name => [name, noop])),
     waitForSessionRestore: () => restore,
     handleFileOpen: async (file, name) => {

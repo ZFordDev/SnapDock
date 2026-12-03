@@ -12,14 +12,17 @@ const FONT_FAMILY_MAP = {
 };
 
 const SUPPORTED_FAMILIES = Object.keys(FONT_FAMILY_MAP);
-const SUPPORTED_SIZES = ["90%", "100%", "110%", "125%"];
+// ZFordDev: accept custom whole percentages while keeping text readable and usable.
+export const EDITOR_FONT_SIZE_LIMITS = Object.freeze({ min: 50, max: 300, step: 5 });
 
 function isSupportedFamily(value) {
   return typeof value === "string" && SUPPORTED_FAMILIES.includes(value);
 }
 
-function isSupportedSize(value) {
-  return typeof value === "string" && SUPPORTED_SIZES.includes(value);
+export function isSupportedEditorFontSize(value) {
+  if (typeof value !== "string" || !/^[1-9]\d*%$/.test(value)) return false;
+  const size = Number(value.slice(0, -1));
+  return size >= EDITOR_FONT_SIZE_LIMITS.min && size <= EDITOR_FONT_SIZE_LIMITS.max;
 }
 
 export function resolveEditorFontState(savedState = null) {
@@ -30,7 +33,7 @@ export function resolveEditorFontState(savedState = null) {
   const family = isSupportedFamily(savedState.family)
     ? savedState.family
     : DEFAULT_EDITOR_FONT_STATE.family;
-  const size = isSupportedSize(savedState.size)
+  const size = isSupportedEditorFontSize(savedState.size)
     ? savedState.size
     : DEFAULT_EDITOR_FONT_STATE.size;
 

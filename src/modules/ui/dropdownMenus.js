@@ -5,7 +5,7 @@
 
 import { applyTheme } from "./theme.js";
 import { openHelpModal } from "./help.js";
-import { setEditorFont } from "./editorFont.mjs";
+import { setEditorFont, isSupportedEditorFontSize, EDITOR_FONT_SIZE_LIMITS } from "./editorFont.mjs";
 import {
   isSessionRestoreEnabled,
   setSessionRestoreEnabled,
@@ -49,6 +49,8 @@ export function initDropdownToggles() {
     if (!panel) return;
 
     panel.addEventListener("click", (e) => {
+      // ZFordDev: keep the menu open while repeatedly adjusting the font size.
+      if (e.target.closest(".editor-font-size-control")) return;
       const btn = e.target.closest("button");
       if (btn) closeAll();
     });
@@ -106,23 +108,55 @@ function attachEditorFontActions() {
     familySelect.value = state.family;
   });
 
-  sizeButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const size = btn.dataset.size;
-      if (!size) return;
-      setEditorFont(editor, { size });
-      sizeButtons.forEach((item) => item.classList.toggle("active", item === btn));
-    });
-  });
-
   const currentFont = editor?.dataset?.editorFontFamily || "mono";
-  const currentSize = editor?.dataset?.editorFontSize || "100%";
 
   if (familySelect) familySelect.value = currentFont;
 
-  sizeButtons.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.size === currentSize);
+  const sizeInput = document.getElementById("editorFontSize");
+  const decrease = document.getElementById("editorFontSizeDecrease");
+  const increase = document.getElementById("editorFontSizeIncrease");
+  if (!editor || !sizeInput || !decrease || !increase) return;
+
+  const { min, max, step } = EDITOR_FONT_SIZE_LIMITS;
+  const currentSize = () => Number.parseInt(editor.dataset.editorFontSize || "100%", 10);
+  function updateSizeButtons() {
+    decrease.disabled = currentSize() <= min;
+    increase.disabled = currentSize() >= max;
+  }
+  function restoreSizeInput() {
+    sizeInput.value = String(currentSize());
+    updateSizeButtons();
+  }
+  function applySize(size) {
+    if (editor.dataset.editorFontSize !== size) setEditorFont(editor, { size });
+    updateSizeButtons();
+  }
+  function applySizeInput() {
+    const size = `${sizeInput.valueAsNumber}%`;
+    // ZFordDev: incomplete or invalid input leaves the last valid preference intact.
+    if (isSupportedEditorFontSize(size)) applySize(size);
+  }
+
+  sizeInput.addEventListener("input", applySizeInput);
+  sizeInput.addEventListener("blur", () => {
+    applySizeInput();
+    restoreSizeInput();
   });
+  sizeInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== "Escape") return;
+    e.preventDefault();
+    if (e.key === "Enter") applySizeInput();
+    restoreSizeInput();
+    closeAll();
+    editor.focus();
+  });
+  [[decrease, -step], [increase, step]].forEach(([button, delta]) => {
+    button.addEventListener("click", () => {
+      applySize(`${Math.min(max, Math.max(min, currentSize() + delta))}%`);
+      restoreSizeInput();
+    });
+  });
+  restoreSizeInput();
 }
 
 // ─── Update system (moved from system/update.js) ───────────────

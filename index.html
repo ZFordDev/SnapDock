@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <title>SnapDock</title>
     <link rel="stylesheet" href="src/styles/index.css" />
+    <!-- ZFordDev: the build generates this stylesheet from all available themes. -->
+    <link rel="stylesheet" href="dist/bundle.css" />
   </head>
   <body class="light-theme">
     <div class="app-wrapper">
@@ -84,11 +86,10 @@
                 </div>
               </div>
               <div class="dropdown-separator"></div>
-              <button class="theme-option" data-theme="light">Light Theme</button>
-              <button class="theme-option" data-theme="dark">Dark Theme</button>
-              <button class="theme-option" data-theme="solarized">Solarized</button>
-              <button class="theme-option" data-theme="arctic">Arctic Dark</button>
-              <button class="theme-option" data-theme="forest">Forest</button>
+              <div class="dropdown-subgroup">
+                <label class="dropdown-subgroup-title" for="themeSelect">Theme</label>
+                <select id="themeSelect" class="theme-select"></select>
+              </div>
               <div class="dropdown-separator"></div>
               <button id="helpBtn">Help</button>
             </div>

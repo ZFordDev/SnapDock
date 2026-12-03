@@ -3,7 +3,6 @@
 // Manages the Open / Save / Tools dropdown menus in the top bar.
 // Each dropdown item invokes its action directly — no proxy clicks.
 
-import { applyTheme } from "./theme.js";
 import { openHelpModal } from "./help.js";
 import { setEditorFont, isSupportedEditorFontSize, EDITOR_FONT_SIZE_LIMITS } from "./editorFont.mjs";
 import {
@@ -78,14 +77,6 @@ export function initToolsDropdown() {
   if (restoreSessionBtn) {
     initSessionRestoreButton(restoreSessionBtn);
   }
-
-  // ── Themes ──
-  document.querySelectorAll(".theme-option").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const theme = btn.dataset.theme;
-      if (theme) applyTheme(theme);
-    });
-  });
 
   // ── Editor Font ──
   attachEditorFontActions();

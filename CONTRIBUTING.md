@@ -62,6 +62,22 @@ A few things to keep in mind:
 - Avoid unnecessary dependencies, telemetry, or cloud requirements.
 - For bigger changes, open an issue or discussion first so we can share ideas.
 
+## Adding a theme
+
+Copy an existing CSS file in `src/styles/themes/` to a new lowercase filename, such as `ocean.css`.
+Set its display name and scope its styles to the matching body class:
+
+```css
+/* @theme-name: Ocean */
+body.ocean-theme {
+  /* Include the full set of theme variables from the copied theme. */
+}
+```
+
+Run `node scripts/bundle.js` to rebuild the renderer and theme stylesheet, then restart SnapDock.
+The build automatically adds the theme to the Tools dropdown; no theme lists or HTML options need updating.
+Keep `light.css` as the default fallback. Packaged applications need rebuilding to include new themes.
+
 ## Testing and pull requests
 
 Run `npm test` to check your changes, then `npm start` to try them in the app.

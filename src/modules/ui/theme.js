@@ -1,30 +1,37 @@
+import themes from "snapdock:themes";
+
 const THEME_KEY = "snapdock_theme";
 
-// List of all supported themes
-const THEMES = ["light", "dark", "solarized", "arctic", "forest"]; 
-
-export function initTheme({ selector }) {
+export function initTheme({ selector = document.getElementById("themeSelect") } = {}) {
   const saved = localStorage.getItem(THEME_KEY) || "light";
-  applyTheme(saved);
+  const selected = applyTheme(saved);
 
-  // If a dropdown/select element is provided
+  // ZFordDev: generate choices from the same registry that loads the theme styles.
   if (selector) {
-    selector.value = saved;
+    selector.replaceChildren(...themes.map(theme => {
+      const option = document.createElement("option");
+      option.value = theme.id;
+      option.textContent = theme.name;
+      return option;
+    }));
+    selector.value = selected;
     selector.addEventListener("change", (e) => {
-      applyTheme(e.target.value);
+      selector.value = applyTheme(e.target.value);
     });
   }
 }
 
 export function applyTheme(theme) {
-  // Remove all theme classes
-  THEMES.forEach(t => {
-    document.body.classList.remove(`${t}-theme`);
+  // ZFordDev: a removed or invalid saved theme falls back to Light.
+  const selected = themes.some(entry => entry.id === theme) ? theme : "light";
+  themes.forEach(entry => {
+    document.body.classList.remove(`${entry.id}-theme`);
   });
 
   // Apply the selected theme
-  document.body.classList.add(`${theme}-theme`);
+  document.body.classList.add(`${selected}-theme`);
 
   // Save preference
-  localStorage.setItem(THEME_KEY, theme);
+  localStorage.setItem(THEME_KEY, selected);
+  return selected;
 }

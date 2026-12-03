@@ -13,6 +13,7 @@ import { initEditorFont } from "./modules/ui/editorFont.mjs";
 import { clearWorkspace } from "./modules/file/workspace.js";
 import { initSessionRestore, clearSession, waitForSessionRestore } from "./modules/file/session.js";
 import { initEditorIndent } from "./modules/ui/editorIndent.js";
+import { initActiveLine } from "./modules/ui/activeLine.js";
 
 // Helper
 function byId(id) {
@@ -68,6 +69,7 @@ window.addEventListener("DOMContentLoaded", () => {
   initEditorSync();
   initResizer();
   initEditorIndent();
+  initActiveLine();
 
   // File Tree
   const fileTreeList = byId("fileTreeList");

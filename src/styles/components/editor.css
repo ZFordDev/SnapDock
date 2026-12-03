@@ -25,6 +25,30 @@
   overflow-x: hidden;
 }
 
+/* ZFordDev: highlight the caret row while leaving native text and selection untouched. */
+#markdownInputMain.active-line-visible {
+  background-image: linear-gradient(
+    var(--active-line-bg, color-mix(in srgb, var(--editor-text) 8%, transparent)),
+    var(--active-line-bg, color-mix(in srgb, var(--editor-text) 8%, transparent))
+  );
+  background-repeat: no-repeat;
+  background-size: 100% var(--active-line-height);
+  background-position: 0 var(--active-line-top);
+  background-origin: padding-box;
+  background-clip: padding-box;
+}
+
+.active-line-mirror {
+  position: fixed;
+  left: -100000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 0;
+  height: auto;
+}
+
 .find-bar {
   display: none;
   align-items: center;

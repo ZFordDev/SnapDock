@@ -57,7 +57,7 @@ window.addEventListener("DOMContentLoaded", () => {
   // Core App Initialization
   initApp();
 
-  // ZFordDev: restore saved font settings before filling the Tools size control.
+  // ZFordDev: restore saved font settings before filling the Tools font controls.
   initEditorFont();
 
   // Dropdown menus (Open, Save, Tools)

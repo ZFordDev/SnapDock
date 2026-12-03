@@ -65,12 +65,13 @@
               <div class="dropdown-separator"></div>
               <div class="dropdown-section-label">Editor Font</div>
               <div class="dropdown-subgroup">
-                <span class="dropdown-subgroup-title">Family</span>
-                <div class="dropdown-chip-row">
-                  <button class="editor-font-family" data-family="mono">Mono</button>
-                  <button class="editor-font-family" data-family="sans">Sans</button>
-                  <button class="editor-font-family" data-family="serif">Serif</button>
-                </div>
+                <label class="dropdown-subgroup-title" for="editorFontFamily">Family</label>
+                <!-- ZFordDev: keep font choices together as the available families grow. -->
+                <select id="editorFontFamily" class="editor-font-family">
+                  <option value="mono">Mono</option>
+                  <option value="sans">Sans</option>
+                  <option value="serif">Serif</option>
+                </select>
               </div>
               <div class="dropdown-subgroup">
                 <label class="dropdown-subgroup-title" for="editorFontSize">Size</label>

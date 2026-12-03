@@ -205,8 +205,9 @@ body.dark-theme .title-row {
   color: var(--editor-text-secondary);
 }
 
-/* ZFordDev: match the native font dropdown to the current menu theme. */
-.editor-font-family {
+/* Keep the native font and theme dropdowns consistent across themes. */
+.editor-font-family,
+.theme-select {
   width: 100%;
   box-sizing: border-box;
   padding: 5px 8px;
@@ -219,7 +220,8 @@ body.dark-theme .title-row {
   -webkit-app-region: no-drag;
 }
 
-.editor-font-family:focus-visible {
+.editor-font-family:focus-visible,
+.theme-select:focus-visible {
   outline: 2px solid var(--tab-accent);
   outline-offset: 2px;
 }

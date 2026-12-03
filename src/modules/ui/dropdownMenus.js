@@ -91,7 +91,6 @@ export function initToolsDropdown() {
 function attachEditorFontActions() {
   const editor = document.getElementById("markdownInputMain");
   const familySelect = document.getElementById("editorFontFamily");
-  const sizeButtons = document.querySelectorAll(".editor-font-size");
 
   // ZFordDev: apply and persist font changes through the existing settings flow.
   familySelect?.addEventListener("change", () => {

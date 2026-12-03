@@ -205,8 +205,8 @@ body.dark-theme .title-row {
   color: var(--editor-text-secondary);
 }
 
-/* ZFordDev: keep the theme dropdown readable in every theme, including new ones. */
-.theme-select {
+/* ZFordDev: match the native font dropdown to the current menu theme. */
+.editor-font-family {
   width: 100%;
   box-sizing: border-box;
   padding: 5px 8px;
@@ -219,7 +219,7 @@ body.dark-theme .title-row {
   -webkit-app-region: no-drag;
 }
 
-.theme-select:focus-visible {
+.editor-font-family:focus-visible {
   outline: 2px solid var(--tab-accent);
   outline-offset: 2px;
 }
@@ -242,6 +242,52 @@ body.dark-theme .title-row {
   background: var(--tab-active-bg);
   border-color: var(--tab-accent);
   color: var(--editor-text);
+}
+
+/* ZFordDev: match the percentage control to the existing Tools menu and themes. */
+.editor-font-size-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tab-text);
+}
+
+.editor-font-size-control input {
+  width: 64px;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1px solid var(--tab-border);
+  border-radius: 4px;
+  background: var(--editor-bg);
+  color: var(--editor-text);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ZFordDev: hide native number spinners so only the custom minus/plus buttons appear. */
+.editor-font-size-control input::-webkit-inner-spin-button,
+.editor-font-size-control input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.editor-font-size-control button {
+  padding: 4px 8px;
+  border: 1px solid var(--tab-border);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.editor-font-size-control input:focus-visible,
+.editor-font-size-control button:focus-visible {
+  outline: 2px solid var(--tab-accent);
+  outline-offset: 2px;
+}
+
+.editor-font-size-control button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* ─── Preview mode toggle (right side) ─── */

@@ -46,7 +46,7 @@ On Windows and Linux, use `Ctrl`.
 | Open folder | `Ctrl + Shift + O` |
 | Save active file | `Ctrl + S` |
 | Close active tab | `Ctrl + W` |
-| Find in the active document | `Ctrl + F` |
+| Find and replace in the active document | `Ctrl + F` |
 | Next tab | `Ctrl + Shift + Right Arrow` |
 | Previous tab | `Ctrl + Shift + Left Arrow` |
 | Toggle preview | `Ctrl + Shift + P` |
@@ -96,11 +96,11 @@ Select **Show Preview** to replace the editor with the rendered document. Select
 
 Open the arrow beside the preview control and choose **Split View** to edit and preview side by side. Drag the divider to give either side more room. Preview content refreshes as you type.
 
-## Finding text
+## Finding and replacing text
 
-Press `Ctrl + F` to search the active document. Type a word or phrase, then use the up and down controls to move between matches. Close the find bar with × when finished.
+Press `Ctrl + F` to search the active document. Type a word or phrase, then use the up and down controls to move between matches. The counter shows the current match and the total.
 
-Search applies only to the active document; it does not search the whole workspace.
+Select **Replace…** to open the replacement field. Use **Replace** to change the current match or **Replace All** to change every match in the active document. Leave the replacement field empty to delete the matched text. Close the find bar with × when finished.
 
 ## Saving and closing safely
 

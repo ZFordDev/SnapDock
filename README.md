@@ -28,7 +28,7 @@ SnapDock gives you a focused place to write, organise, and preview Markdown with
 - **Multi-tab editing** with drag-and-drop tab reordering and unsaved-change protection
 - **Flexible previews** with full-page and resizable split views
 - **Rich Markdown rendering** including syntax highlighting, footnotes, task lists, emoji, anchors, marks, subscript, and superscript
-- **Find in document** with keyboard navigation between matches
+- **Find and replace in document** with match counts, keyboard navigation, and Replace All
 - **Writing metrics** for words and characters
 - **PDF export** directly from the rendered preview
 - **Built-in spellcheck** with correction suggestions from the native context menu

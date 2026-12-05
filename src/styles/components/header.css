@@ -26,7 +26,7 @@ body.dark-theme .title-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 40px;
+  min-height: 40px;
   padding: 6px 10px;
   box-sizing: border-box;
 }
@@ -55,7 +55,18 @@ body.dark-theme .title-row {
   display: flex;
   align-items: center;
   min-width: 0;
-  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .header-actions:has(.find-bar.is-visible) {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .find-bar-host:has(.find-bar.is-visible) {
+    flex-basis: 100%;
+    order: 1;
+  }
 }
 
 /* ─── Standalone header buttons (New) ─── */

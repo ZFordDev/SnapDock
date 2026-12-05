@@ -67,6 +67,20 @@ export function getMatchSummary(state) {
   return `${state.matches.length} match${state.matches.length === 1 ? "" : "es"}`;
 }
 
+export function replaceMatchRanges(text, matches, replacement) {
+  const parts = [];
+  let end = 0;
+
+  // ZFordDev: use the original ranges so inserted text can't become another match in this pass.
+  for (const match of matches) {
+    parts.push(text.slice(end, match.start), replacement);
+    end = match.end;
+  }
+
+  parts.push(text.slice(end));
+  return parts.join("");
+}
+
 export function getScrollTarget(text = "", index = 0, options = {}) {
   const lineHeight = options.lineHeight || 20;
   const viewportHeight = options.viewportHeight || 240;
@@ -99,25 +113,40 @@ export function initFindBox({ editor, host }) {
   const bar = document.createElement("div");
   bar.className = "find-bar";
   bar.innerHTML = `
-    <span class="find-bar__icon">⌕</span>
-    <input type="text" class="find-bar__input" placeholder="Find in document" aria-label="Find" />
-    <span class="find-bar__summary">Find in document</span>
-    <button class="find-bar__button" data-action="prev" type="button">↑</button>
-    <button class="find-bar__button" data-action="next" type="button">↓</button>
-    <button class="find-bar__button find-bar__close" data-action="close" type="button">✕</button>
+    <div class="find-bar__row">
+      <span class="find-bar__icon" aria-hidden="true">⌕</span>
+      <input type="text" class="find-bar__input" data-field="find" placeholder="Find in document" aria-label="Find" />
+      <span class="find-bar__summary" role="status">Find in document</span>
+      <button class="find-bar__button" data-action="prev" type="button" aria-label="Previous match">↑</button>
+      <button class="find-bar__button" data-action="next" type="button" aria-label="Next match">↓</button>
+      <button class="find-bar__button" data-action="toggle-replace" type="button" aria-expanded="false" aria-controls="find-replace-row">Replace…</button>
+      <button class="find-bar__button find-bar__close" data-action="close" type="button" aria-label="Close Find">✕</button>
+    </div>
+    <div class="find-bar__row" id="find-replace-row" hidden>
+      <input type="text" class="find-bar__input" data-field="replace" placeholder="Replace with" aria-label="Replace with" />
+      <button class="find-bar__button" data-action="replace" type="button" disabled>Replace</button>
+      <button class="find-bar__button" data-action="replace-all" type="button" disabled>Replace All</button>
+    </div>
   `;
 
-  const input = bar.querySelector(".find-bar__input");
+  const input = bar.querySelector('[data-field="find"]');
   const summary = bar.querySelector(".find-bar__summary");
   const prevBtn = bar.querySelector('[data-action="prev"]');
   const nextBtn = bar.querySelector('[data-action="next"]');
-  const closeBtn = bar.querySelector('[data-action="close"]');
+  const replaceToggle = bar.querySelector('[data-action="toggle-replace"]');
+  const replaceRow = bar.querySelector("#find-replace-row");
+  const replaceInput = bar.querySelector('[data-field="replace"]');
+  const replaceBtn = bar.querySelector('[data-action="replace"]');
+  const replaceAllBtn = bar.querySelector('[data-action="replace-all"]');
 
   container.appendChild(bar);
-  bar.style.display = "none";
 
-  let currentState = createFindState(editor.value, "");
-  let activeIndex = -1;
+  let searchedText = editor.value;
+  let currentState = createFindState(searchedText, "");
+
+  function isVisible() {
+    return bar.classList.contains("is-visible");
+  }
 
   function clearSelection() {
     if (typeof editor.setSelectionRange === "function") {
@@ -125,7 +154,7 @@ export function initFindBox({ editor, host }) {
     }
   }
 
-  function applySelection(index) {
+  function applySelection(index, focusEditor = true) {
     if (!currentState.matches.length) {
       clearSelection();
       return;
@@ -138,7 +167,7 @@ export function initFindBox({ editor, host }) {
       return;
     }
 
-    editor.focus();
+    if (focusEditor) editor.focus();
     editor.setSelectionRange(match.start, match.end);
     const lineHeight = parseFloat(getComputedStyle(editor).lineHeight) || 20;
     const viewportHeight = editor.clientHeight || 240;
@@ -146,44 +175,72 @@ export function initFindBox({ editor, host }) {
       lineHeight,
       viewportHeight
     });
-    activeIndex = safeIndex;
     currentState = { ...currentState, activeIndex: safeIndex };
     summary.textContent = `${safeIndex + 1}/${currentState.matches.length}`;
-    prevBtn.disabled = currentState.matches.length < 2;
-    nextBtn.disabled = currentState.matches.length < 2;
   }
 
-  function updateState(query) {
-    currentState = createFindState(editor.value, query);
-    if (!currentState.matches.length) {
+  function updateState(query, from = 0) {
+    searchedText = editor.value;
+    currentState = createFindState(searchedText, query);
+    const hasMatches = currentState.count > 0;
+    prevBtn.disabled = currentState.count < 2;
+    nextBtn.disabled = prevBtn.disabled;
+    replaceBtn.disabled = !hasMatches;
+    replaceAllBtn.disabled = !hasMatches;
+    bar.classList.toggle("has-results", hasMatches);
+
+    if (!hasMatches) {
       summary.textContent = getMatchSummary(currentState);
-      prevBtn.disabled = true;
-      nextBtn.disabled = true;
       clearSelection();
-      bar.classList.remove("has-results");
       return;
     }
 
-    bar.classList.add("has-results");
-    applySelection(0);
+    const nextIndex = currentState.matches.findIndex(match => match.start >= from);
+    applySelection(Math.max(0, nextIndex), false);
+  }
+
+  function replaceCurrentMatches(replaceAll) {
+    if (searchedText !== editor.value) {
+      updateState(input.value);
+      return;
+    }
+
+    const activeMatch = currentState.matches[currentState.activeIndex];
+    if (!activeMatch) return;
+
+    const replacement = replaceInput.value;
+    const matches = replaceAll ? currentState.matches : [activeMatch];
+    const updatedText = replaceMatchRanges(searchedText, matches, replacement);
+    const changed = updatedText !== searchedText;
+    const from = replaceAll ? 0 : activeMatch.start + replacement.length;
+
+    if (changed) editor.setRangeText(updatedText, 0, searchedText.length, "preserve");
+    replaceInput.focus();
+    updateState(input.value, from);
+    if (changed) editor.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function setReplaceVisible(visible) {
+    replaceRow.hidden = !visible;
+    replaceToggle.setAttribute("aria-expanded", String(visible));
+    if (visible) replaceInput.focus();
   }
 
   function showFindBar(preselect = true) {
-    bar.style.display = "flex";
     bar.classList.add("is-visible");
     if (preselect) {
       const selection = window.getSelection?.()?.toString()?.trim();
       const prefill = selection || editor.value.slice(editor.selectionStart, editor.selectionEnd).trim();
       input.value = prefill;
-      updateState(prefill);
     }
+    updateState(input.value);
     input.focus();
     input.select();
   }
 
   function hideFindBar() {
-    bar.style.display = "none";
     bar.classList.remove("is-visible");
+    setReplaceVisible(false);
     clearSelection();
   }
 
@@ -192,23 +249,26 @@ export function initFindBox({ editor, host }) {
   });
 
   editor.addEventListener("input", () => {
-    if (bar.style.display === "flex") {
+    if (isVisible() && searchedText !== editor.value) {
       updateState(input.value);
     }
   });
 
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      currentState = event.shiftKey
-        ? findPreviousMatch(currentState, activeIndex)
-        : findNextMatch(currentState, activeIndex);
-      applySelection(currentState.activeIndex);
-    }
+  editor.addEventListener("snapdock:editorChanged", () => {
+    if (isVisible()) updateState(input.value);
+  });
 
+  bar.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
       hideFindBar();
+    } else if (event.key === "Enter" && event.target === input) {
+      event.preventDefault();
+      currentState = event.shiftKey ? findPreviousMatch(currentState) : findNextMatch(currentState);
+      applySelection(currentState.activeIndex);
+    } else if (event.key === "Enter" && event.target === replaceInput && !event.isComposing) {
+      event.preventDefault();
+      replaceCurrentMatches(false);
     }
   });
 
@@ -218,18 +278,22 @@ export function initFindBox({ editor, host }) {
 
     event.preventDefault();
     if (action === "next") {
-      currentState = findNextMatch(currentState, activeIndex);
+      currentState = findNextMatch(currentState);
       applySelection(currentState.activeIndex);
     } else if (action === "prev") {
-      currentState = findPreviousMatch(currentState, activeIndex);
+      currentState = findPreviousMatch(currentState);
       applySelection(currentState.activeIndex);
+    } else if (action === "toggle-replace") {
+      setReplaceVisible(replaceRow.hidden);
+    } else if (action === "replace" || action === "replace-all") {
+      replaceCurrentMatches(action === "replace-all");
     } else if (action === "close") {
       hideFindBar();
     }
   });
 
   document.addEventListener(FIND_TOGGLE_EVENT, () => {
-    if (bar.style.display === "flex") {
+    if (isVisible()) {
       hideFindBar();
     } else {
       showFindBar();
@@ -246,9 +310,7 @@ export function initFindBox({ editor, host }) {
     focusFind() {
       showFindBar(false);
     },
-    isVisible() {
-      return bar.style.display === "flex";
-    }
+    isVisible
   };
 }
 

@@ -51,11 +51,10 @@
 
 .find-bar {
   display: none;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
   min-width: 0;
-  height: 100%;
   padding: 0 10px;
   box-sizing: border-box;
   background: var(--sidebar-bg);
@@ -64,6 +63,12 @@
 
 .find-bar.is-visible {
   display: flex;
+}
+
+.find-bar__row:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .find-bar__icon {
@@ -92,6 +97,7 @@
   color: var(--editor-text);
   border-radius: 4px;
   padding: 4px 8px;
+  white-space: nowrap;
   cursor: pointer;
 }
 

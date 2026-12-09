@@ -68,7 +68,9 @@
       }
     ],
     "files": [
-      "dist/**/*",
+      "dist/bundle.js",
+      "dist/bundle.css",
+      "dist/chunks/**/*.js",
       "index.html",
       "src/**/*",
       "assets/**/*",
